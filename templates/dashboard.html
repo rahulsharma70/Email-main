@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Anagha Solution Astro{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="container">
+        {% if kundli %}
+        <h1 class="page-title">
+            <i class="fas fa-tachometer-alt"></i> Your Astrology Dashboard
+        </h1>
+
+        <div class="dashboard-cards">
+            <div class="dashboard-card">
+                <div class="card-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <i class="fas fa-compass"></i>
+                </div>
+                <h3>Lagna</h3>
+                <p class="card-value">{{ kundli.lagna.sign_name }} Lagna</p>
+                <p class="card-detail">Nakshatra: {{ kundli.lagna.nakshatra }}</p>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                    <i class="fas fa-moon"></i>
+                </div>
+                <h3>Moon Sign</h3>
+                <p class="card-value">{{ kundli.planets.Moon.sign_name }}</p>
+                <p class="card-detail">Nakshatra: {{ kundli.planets.Moon.nakshatra }}</p>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                    <i class="fas fa-sun"></i>
+                </div>
+                <h3>Sun Sign</h3>
+                <p class="card-value">{{ kundli.planets.Sun.sign_name }}</p>
+                <p class="card-detail">Degree: {{ kundli.planets.Sun.degree }}°</p>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <h3>Current Dasha</h3>
+                <p class="card-value">{{ kundli.dasha.current_mahadasha }}</p>
+                <p class="card-detail">Antardasha: {{ kundli.dasha.current_antardasha }}</p>
+            </div>
+        </div>
+
+        <div class="dashboard-section">
+            <h2 class="section-title">Quick Actions</h2>
+            <div class="action-buttons">
+                <a href="{{ url_for('kundli') }}" class="btn btn-primary">
+                    <i class="fas fa-chart-pie"></i> View Full Kundli
+                </a>
+                <button class="btn btn-secondary" onclick="showDashaTimeline()">
+                    <i class="fas fa-timeline"></i> Dasha Timeline
+                </button>
+                <button class="btn btn-secondary" onclick="showPredictions()">
+                    <i class="fas fa-book-open"></i> View Predictions
+                </button>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-dashboard">
+            <i class="fas fa-chart-line"></i>
+            <h2>No Kundli Generated Yet</h2>
+            <p>Generate your Kundli to see your dashboard</p>
+            <a href="{{ url_for('kundli') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Generate Kundli
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

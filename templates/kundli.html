@@ -1,0 +1,435 @@
+{% extends "base.html" %}
+
+{% block title %}Generate Your Kundli - Anagha Solution Astro{% endblock %}
+
+{% block extra_css %}
+<style>
+    .kundli-container {
+        padding: 2rem 0;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+    }
+    
+    .form-wrapper {
+        max-width: 900px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        overflow: hidden;
+    }
+    
+    .form-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2.5rem;
+        text-align: center;
+    }
+    
+    .form-header h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        font-family: 'Playfair Display', serif;
+    }
+    
+    .form-header .subtitle {
+        font-size: 1.1rem;
+        opacity: 0.95;
+        font-weight: 300;
+    }
+    
+    .form-body {
+        padding: 3rem;
+    }
+    
+    .instruction-text {
+        background: #e8f4f8;
+        border-left: 4px solid #3182ce;
+        padding: 1rem 1.5rem;
+        margin-bottom: 2rem;
+        border-radius: 8px;
+        color: #2d3748;
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+    
+    .form-section {
+        margin-bottom: 2.5rem;
+    }
+    
+    .section-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 1.5rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .section-title::after {
+        content: '';
+        flex: 1;
+        height: 2px;
+        background: linear-gradient(to right, #667eea, transparent);
+    }
+    
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .form-group label {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #4a5568;
+        margin-bottom: 0.5rem;
+    }
+    
+    .form-group input,
+    .form-group select {
+        padding: 12px 16px;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        font-family: inherit;
+        background: white;
+    }
+    
+    .form-group input:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .time-toggle {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+    }
+    
+    .time-toggle-btn {
+        flex: 1;
+        padding: 10px;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        background: white;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-align: center;
+    }
+    
+    .time-toggle-btn.active {
+        background: #667eea;
+        color: white;
+        border-color: #667eea;
+    }
+    
+    .place-autocomplete {
+        position: relative;
+    }
+    
+    .autocomplete-dropdown {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: white;
+        border: 2px solid #e2e8f0;
+        border-top: none;
+        border-radius: 0 0 8px 8px;
+        max-height: 200px;
+        overflow-y: auto;
+        z-index: 1000;
+        display: none;
+    }
+    
+    .autocomplete-dropdown.show {
+        display: block;
+    }
+    
+    .autocomplete-item {
+        padding: 12px 16px;
+        cursor: pointer;
+        border-bottom: 1px solid #f7fafc;
+        transition: background 0.2s;
+    }
+    
+    .autocomplete-item:hover {
+        background: #f7fafc;
+    }
+    
+    .autocomplete-item strong {
+        color: #667eea;
+        font-weight: 600;
+    }
+    
+    .form-footer {
+        background: #f7fafc;
+        padding: 1.5rem;
+        text-align: center;
+        border-top: 1px solid #e2e8f0;
+        color: #718096;
+        font-size: 0.9rem;
+    }
+    
+    .submit-btn {
+        width: 100%;
+        padding: 16px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 2rem;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+    
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    }
+    
+    .submit-btn:active {
+        transform: translateY(0);
+    }
+    
+    .results-section {
+        display: none;
+        margin-top: 2rem;
+    }
+    
+    .results-section.active {
+        display: block;
+    }
+    
+    #loading {
+        text-align: center;
+        padding: 3rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="kundli-container">
+    <div class="container">
+        <div class="form-wrapper">
+            <div class="form-header">
+                <h1>FREE preview of<br>FULL HOROSCOPE</h1>
+                <div class="subtitle">ENTER DETAILS HERE</div>
+            </div>
+            
+            <div class="form-body">
+                <div class="instruction-text">
+                    <strong>Enter all details as accurately as possible,</strong><br>
+                    So that we can give you the most accurate report.
+                </div>
+                
+                <form id="kundliForm" class="kundli-form">
+                    <!-- NAME & GENDER -->
+                    <div class="form-section">
+                        <div class="section-title">
+                            <i class="fas fa-user"></i> NAME & GENDER
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group" style="grid-column: span 2;">
+                                <label>Your full name here</label>
+                                <input type="text" id="name" name="name" required placeholder="Enter your full name">
+                            </div>
+                            <div class="form-group">
+                                <label>Gender</label>
+                                <select id="gender" name="gender" required>
+                                    <option value="">Select</option>
+                                    <option value="M">Male</option>
+                                    <option value="F">Female</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- DATE & TIME OF BIRTH -->
+                    <div class="form-section">
+                        <div class="section-title">
+                            <i class="fas fa-calendar-alt"></i> DATE & TIME OF BIRTH
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>DD</label>
+                                <input type="number" id="day" name="day" min="1" max="31" required placeholder="Day">
+                            </div>
+                            <div class="form-group">
+                                <label>MM</label>
+                                <select id="month" name="month" required>
+                                    <option value="">Month</option>
+                                    <option value="1">January</option>
+                                    <option value="2">February</option>
+                                    <option value="3">March</option>
+                                    <option value="4">April</option>
+                                    <option value="5">May</option>
+                                    <option value="6">June</option>
+                                    <option value="7">July</option>
+                                    <option value="8">August</option>
+                                    <option value="9">September</option>
+                                    <option value="10">October</option>
+                                    <option value="11">November</option>
+                                    <option value="12">December</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>YYYY</label>
+                                <input type="number" id="year" name="year" min="1900" max="2100" required placeholder="Year">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>HH</label>
+                                <input type="number" id="hours" name="hours" min="1" max="12" required placeholder="Hours">
+                            </div>
+                            <div class="form-group">
+                                <label>MM</label>
+                                <input type="number" id="minutes" name="minutes" min="0" max="59" required placeholder="Minutes">
+                            </div>
+                            <div class="form-group">
+                                <label>Seconds</label>
+                                <input type="number" id="seconds" name="seconds" min="0" max="59" value="0" placeholder="Seconds">
+                            </div>
+                            <div class="form-group">
+                                <label>&nbsp;</label>
+                                <div class="time-toggle">
+                                    <button type="button" class="time-toggle-btn active" data-period="AM">AM</button>
+                                    <button type="button" class="time-toggle-btn" data-period="PM">PM</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- BIRTH PLACE -->
+                    <div class="form-section">
+                        <div class="section-title">
+                            <i class="fas fa-map-marker-alt"></i> BIRTH PLACE
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group place-autocomplete" style="grid-column: span 3;">
+                                <label>Start typing, then choose a place from list</label>
+                                <input type="text" id="place" name="place" required placeholder="City, State, Country" autocomplete="off">
+                                <div class="autocomplete-dropdown" id="autocompleteDropdown"></div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>City</label>
+                                <input type="text" id="city" name="city" required placeholder="City">
+                            </div>
+                            <div class="form-group">
+                                <label>State</label>
+                                <input type="text" id="state" name="state" required placeholder="State">
+                            </div>
+                            <div class="form-group">
+                                <label>Country</label>
+                                <input type="text" id="country" name="country" required placeholder="Country">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Latitude <span style="color: #718096; font-weight: normal;">(Optional)</span></label>
+                                <input type="number" id="latitude" name="latitude" step="0.0001" placeholder="e.g., 28.6139">
+                            </div>
+                            <div class="form-group">
+                                <label>Longitude <span style="color: #718096; font-weight: normal;">(Optional)</span></label>
+                                <input type="number" id="longitude" name="longitude" step="0.0001" placeholder="e.g., 77.2090">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group" style="grid-column: span 2;">
+                                <p style="font-size: 0.85rem; color: #718096; margin-top: 0.5rem;">
+                                    <i class="fas fa-info-circle"></i> If you don't know coordinates, we'll try to find them automatically based on your city name.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- REPORT TYPE & LANGUAGE -->
+                    <div class="form-section">
+                        <div class="section-title">
+                            <i class="fas fa-file-alt"></i> REPORT TYPE & LANGUAGE
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Chart Style</label>
+                                <select id="chartStyle" name="chartStyle">
+                                    <option value="south">South Indian</option>
+                                    <option value="north">North Indian</option>
+                                    <option value="east">East Indian</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Language</label>
+                                <select id="language" name="language">
+                                    <option value="en">English</option>
+                                    <option value="hi">Hindi</option>
+                                    <option value="ta">Tamil</option>
+                                    <option value="te">Telugu</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- EMAIL & PHONE NUMBER -->
+                    <div class="form-section">
+                        <div class="section-title">
+                            <i class="fas fa-envelope"></i> EMAIL & PHONE NUMBER
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Your email here</label>
+                                <input type="email" id="email" name="email" placeholder="your.email@example.com">
+                            </div>
+                            <div class="form-group">
+                                <label>Your phone number here</label>
+                                <input type="tel" id="phone" name="phone" placeholder="+91 1234567890">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-calculator"></i> Generate Horoscope
+                    </button>
+                </form>
+                
+                <div id="loading" class="loading" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Calculating your Horoscope...</p>
+                </div>
+                
+                <div id="results" class="results-section">
+                    <!-- Results will be populated by JavaScript -->
+                </div>
+            </div>
+            
+            <div class="form-footer">
+                <i class="fas fa-shield-alt"></i> No signup or credit card required
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/kundli.js') }}"></script>
+{% endblock %}
